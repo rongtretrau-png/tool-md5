@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>AI TOOL MENU</title>
+<style>
+body{
+    font-family: Arial;
+    background:#0b0f1a;
+    color:white;
+    text-align:center;
+}
+
+.box{
+    max-width:420px;
+    margin:auto;
+    margin-top:40px;
+    background:#141b2d;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 0 20px black;
+}
+
+button{
+    width:90%;
+    padding:12px;
+    margin:8px;
+    border:none;
+    border-radius:10px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.menuBtn{background:#00ffcc;color:black;}
+.danger{background:#ff4d4d;color:white;}
+
+.page{display:none;}
+.active{display:block;}
+
+input{
+    padding:10px;
+    width:80%;
+    border-radius:10px;
+    border:none;
+    margin:5px;
+}
+
+.result{
+    margin-top:10px;
+    font-size:18px;
+    color:#00ffcc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>🤖 AI BIG SMALL TOOL</h2>
+
+<!-- MENU -->
+<div id="menu" class="page active">
+    <button class="menuBtn" onclick="openPage('predict')">🧠 DỰ ĐOÁN</button>
+    <button class="menuBtn" onclick="openPage('history')">📊 LỊCH SỬ</button>
+    <button class="menuBtn" onclick="openPage('auto')">⚡ AUTO 10s</button>
+</div>
+
+<!-- PREDICT -->
+<div id="predict" class="page">
+    <h3>DỰ ĐOÁN AI</h3>
+
+    <input id="inp" placeholder="LỚN / BÉ">
+    <br>
+
+    <button class="menuBtn" onclick="add()">ADD</button>
+    <button class="menuBtn" onclick="predict()">PREDICT</button>
+
+    <div class="result" id="res">---</div>
+
+    <br>
+    <button class="danger" onclick="openPage('menu')">⬅ BACK</button>
+</div>
+
+<!-- HISTORY -->
+<div id="history" class="page">
+    <h3>LỊCH SỬ</h3>
+    <div id="log"></div>
+    <br>
+    <button class="danger" onclick="openPage('menu')">⬅ BACK</button>
+</div>
+
+<!-- AUTO -->
+<div id="auto" class="page">
+    <h3>AUTO MODE</h3>
+    <p id="autoText">Đang tắt</p>
+
+    <button class="menuBtn" onclick="toggleAuto()">BẬT / TẮT AUTO 10s</button>
+
+    <br><br>
+    <button class="danger" onclick="openPage('menu')">⬅ BACK</button>
+</div>
+
+</div>
+
+<script>
+
+let history = [];
+let map = {};
+let auto = false;
+let interval;
+
+// MENU
+function openPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+// ADD DATA
+function add(){
+    let v = document.getElementById("inp").value.toUpperCase();
+    if(v!="LỚN" && v!="BÉ"){
+        alert("Chỉ LỚN / BÉ");
+        return;
+    }
+
+    if(history.length>0){
+        let last = history[history.length-1];
+        if(!map[last]) map[last]=[];
+        map[last].push(v);
+    }
+
+    history.push(v);
+
+    document.getElementById("log").innerHTML += v+"<br>";
+    document.getElementById("inp").value="";
+}
+
+// PREDICT AI
+function predict(){
+    if(history.length==0){
+        document.getElementById("res").innerText="Chưa có dữ liệu";
+        return;
+    }
+
+    let last = history[history.length-1];
+
+    if(!map[last]){
+        document.getElementById("res").innerText="👉 LỚN";
+        return;
+    }
+
+    let arr = map[last];
+    let big = arr.filter(x=>x=="LỚN").length;
+    let small = arr.filter(x=>x=="BÉ").length;
+
+    let result = big>=small?"LỚN":"BÉ";
+
+    document.getElementById("res").innerText="👉 "+result;
+}
+
+// AUTO MODE
+function toggleAuto(){
+    auto = !auto;
+
+    document.getElementById("autoText").innerText =
+        auto ? "Đang BẬT" : "Đang TẮT";
+
+    if(auto){
+        interval = setInterval(()=>{
+            predict();
+        },10000);
+    }else{
+        clearInterval(interval);
+    }
+}
+
+</script>
+
+</body>
+</html>
